@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>A07: Authentication Failures</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <div class="header-title">OWASP Top 10 (2021) - Navegación</div>
+    <div class="nav-buttons">
+      <a href="index.html" class="nav-btn">Inicio</a>
+      <a href="a01-access.html" class="nav-btn">A01</a>
+      <a href="a02-crypto.html" class="nav-btn">A02</a>
+      <a href="a03-injection.html" class="nav-btn">A03</a>
+      <a href="a04-design.html" class="nav-btn">A04</a>
+      <a href="a05-misconfig.html" class="nav-btn">A05</a>
+      <a href="a06-outdated.html" class="nav-btn">A06</a>
+      <a href="a07-auth.html" class="nav-btn active">A07</a>
+      <a href="a08-integrity.html" class="nav-btn">A08</a>
+      <a href="a09-logging.html" class="nav-btn">A09</a>
+      <a href="a10-ssrf.html" class="nav-btn">A10</a>
+    </div>
+  </header>
+
+  <div class="container">
+    <section class="case-card">
+      <div class="case-header">
+        <h2 class="case-title">A07: Identification and Authentication Failures (Fallas de Autenticación)</h2>
+        <span class="badge">A07:2021</span>
+      </div>
+      <p class="description">Ausencia de protección frente a ataques de fuerza bruta o relleno de credenciales (Credential Stuffing).</p>
+
+      <div class="lab-box">
+        <h4>Prueba de Ataque de Fuerza Bruta</h4>
+        <div class="input-group">
+          <button class="action-btn" onclick="test(false)">Probar sin Rate Limiting</button>
+          <button class="action-btn success" onclick="test(true)">Probar con Rate Limiting (Máx 3 intentos)</button>
+        </div>
+        <div id="res" class="output"></div>
+      </div>
+
+      <div class="code-grid">
+        <div class="code-pane">
+          <div class="code-pane-title vuln">❌ Sin Limitador</div>
+          <pre>if (!loginCheck($u, $p)) { return "Error"; }</pre>
+        </div>
+        <div class="code-pane">
+          <div class="code-pane-title sec">✅ Con Límite y Bloqueo</div>
+          <pre>if ($attempts >= 3) {
+    header("HTTP/1.1 429 Too Many Requests");
+    exit("Bloqueado por 15 minutos.");
+}</pre>
+        </div>
+      </div>
+
+      <div class="pagination">
+        <a href="a06-outdated.html" class="nav-btn">⬅ Anterior: A06</a>
+        <a href="a08-integrity.html" class="nav-btn">Siguiente: A08 ➡</a>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    let tries = 0;
+    function test(secure) {
+      tries++;
+      const res = document.getElementById('res');
+      res.style.display = 'block';
+      if (!secure) {
+        res.className = 'output vulnerable';
+        res.innerHTML = `⚠️ Intento fallido #${tries}. El atacante puede probar diccionarios enteros de claves sin interrupción.`;
+      } else {
+        if (tries > 3) {
+          res.className = 'output secure';
+          res.innerHTML = `🛡️ [429 TOO MANY REQUESTS] Límite excedido (${tries} intentos). IP bloqueada por 15 minutos.`;
+        } else {
+          res.className = 'output secure';
+          res.innerHTML = `Intento #${tries} incorrecto. Quedan ${3 - tries} intentos antes del bloqueo.`;
+        }
+      }
+    }
+  </script>
+</body>
+</html>

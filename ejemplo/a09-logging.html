@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>A09: Logging and Monitoring Failures</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <div class="header-title">OWASP Top 10 (2021) - Navegación</div>
+    <div class="nav-buttons">
+      <a href="index.html" class="nav-btn">Inicio</a>
+      <a href="a01-access.html" class="nav-btn">A01</a>
+      <a href="a02-crypto.html" class="nav-btn">A02</a>
+      <a href="a03-injection.html" class="nav-btn">A03</a>
+      <a href="a04-design.html" class="nav-btn">A04</a>
+      <a href="a05-misconfig.html" class="nav-btn">A05</a>
+      <a href="a06-outdated.html" class="nav-btn">A06</a>
+      <a href="a07-auth.html" class="nav-btn">A07</a>
+      <a href="a08-integrity.html" class="nav-btn">A08</a>
+      <a href="a09-logging.html" class="nav-btn active">A09</a>
+      <a href="a10-ssrf.html" class="nav-btn">A10</a>
+    </div>
+  </header>
+
+  <div class="container">
+    <section class="case-card">
+      <div class="case-header">
+        <h2 class="case-title">A09: Security Logging and Monitoring Failures (Fallas de Registro)</h2>
+        <span class="badge">A09:2021</span>
+      </div>
+      <p class="description">Acciones sospechosas u operaciones administrativas fallidas no auditadas impiden responder a tiempo ante una intrusión.</p>
+
+      <div class="lab-box">
+        <h4>Acceso Denegado a Módulo Confidencial</h4>
+        <div class="input-group">
+          <button class="action-btn" onclick="test(false)">Rechazar en Silencio</button>
+          <button class="action-btn success" onclick="test(true)">Rechazar y Auditar Evento</button>
+        </div>
+        <div id="res" class="output"></div>
+      </div>
+
+      <div class="code-grid">
+        <div class="code-pane">
+          <div class="code-pane-title vuln">❌ Sin Log</div>
+          <pre>if (!$isAdmin) { header("Location: /login"); exit; }</pre>
+        </div>
+        <div class="code-pane">
+          <div class="code-pane-title sec">✅ Log Estructurado</div>
+          <pre>logger.warning("Acceso no autorizado", [
+    'ip' => $_SERVER['REMOTE_ADDR'],
+    'user' => $userId,
+    'endpoint' => '/admin'
+]);</pre>
+        </div>
+      </div>
+
+      <div class="pagination">
+        <a href="a08-integrity.html" class="nav-btn">⬅ Anterior: A08</a>
+        <a href="a10-ssrf.html" class="nav-btn">Siguiente: A10 ➡</a>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    function test(secure) {
+      const res = document.getElementById('res');
+      res.style.display = 'block';
+      if (!secure) {
+        res.className = 'output vulnerable';
+        res.innerHTML = `⚠️ [INVISIBILIDAD TOTAL]: La intrusión fue rechazada pero no se guardó ningún registro. El equipo de seguridad no sabe que está bajo ataque.`;
+      } else {
+        res.className = 'output secure';
+        res.innerHTML = `🛡️ [EVENTO REGISTRADO]: [2026-11-09 12:40:00] [WARN] [Auth] Intento fallido en /admin desde IP: 190.237.45.12. Alerta de monitoreo enviada.`;
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>A04: Insecure Design</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <div class="header-title">OWASP Top 10 (2021) - Navegación</div>
+    <div class="nav-buttons">
+      <a href="index.html" class="nav-btn">Inicio</a>
+      <a href="a01-access.html" class="nav-btn">A01</a>
+      <a href="a02-crypto.html" class="nav-btn">A02</a>
+      <a href="a03-injection.html" class="nav-btn">A03</a>
+      <a href="a04-design.html" class="nav-btn active">A04</a>
+      <a href="a05-misconfig.html" class="nav-btn">A05</a>
+      <a href="a06-outdated.html" class="nav-btn">A06</a>
+      <a href="a07-auth.html" class="nav-btn">A07</a>
+      <a href="a08-integrity.html" class="nav-btn">A08</a>
+      <a href="a09-logging.html" class="nav-btn">A09</a>
+      <a href="a10-ssrf.html" class="nav-btn">A10</a>
+    </div>
+  </header>
+
+  <div class="container">
+    <section class="case-card">
+      <div class="case-header">
+        <h2 class="case-title">A04: Insecure Design (Diseño Inseguro)</h2>
+        <span class="badge">A04:2021</span>
+      </div>
+      <p class="description">Deficiencias estructurales en el flujo de negocio, como flujos de recuperación predecibles sin token criptográfico temporal.</p>
+
+      <div class="lab-box">
+        <h4>Flujo de Restablecimiento de Credenciales</h4>
+        <div class="input-group">
+          <input type="text" id="ans" placeholder="Pregunta secreta: ¿Mascota?" value="Firulais">
+          <button class="action-btn" onclick="test(false)">Flujo con Pregunta Secreta</button>
+          <button class="action-btn success" onclick="test(true)">Flujo con Token Seguro de Alta Entropía</button>
+        </div>
+        <div id="res" class="output"></div>
+      </div>
+
+      <div class="code-grid">
+        <div class="code-pane">
+          <div class="code-pane-title vuln">❌ Diseño Débil</div>
+          <pre>if ($db_answer == $_POST['answer']) { resetPassword(); }</pre>
+        </div>
+        <div class="code-pane">
+          <div class="code-pane-title sec">✅ Diseño Robusto</div>
+          <pre>$token = bin2hex(random_bytes(32)); // 256 bits aleatorios
+sendResetLinkWithExpiration($token, 15); // 15 minutos</pre>
+        </div>
+      </div>
+
+      <div class="pagination">
+        <a href="a03-injection.html" class="nav-btn">⬅ Anterior: A03</a>
+        <a href="a05-misconfig.html" class="nav-btn">Siguiente: A05 ➡</a>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    function test(secure) {
+      const res = document.getElementById('res');
+      res.style.display = 'block';
+      if (!secure) {
+        res.className = 'output vulnerable';
+        res.innerHTML = `⚠️ [DISEÑO VULNERABLE] Respuestas de seguridad estáticas son fácilmente descubribles mediante ingeniería social o OSINT.`;
+      } else {
+        res.className = 'output secure';
+        res.innerHTML = `🛡️ [DISEÑO ROBUSTO] Token único generado: 7c5e2a8... con validez de un solo uso y 15 minutos de caducidad.`;
+      }
+    }
+  </script>
+</body>
+</html>

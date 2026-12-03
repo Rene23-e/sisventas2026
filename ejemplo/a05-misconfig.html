@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>A05: Security Misconfiguration</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <div class="header-title">OWASP Top 10 (2021) - Navegación</div>
+    <div class="nav-buttons">
+      <a href="index.html" class="nav-btn">Inicio</a>
+      <a href="a01-access.html" class="nav-btn">A01</a>
+      <a href="a02-crypto.html" class="nav-btn">A02</a>
+      <a href="a03-injection.html" class="nav-btn">A03</a>
+      <a href="a04-design.html" class="nav-btn">A04</a>
+      <a href="a05-misconfig.html" class="nav-btn active">A05</a>
+      <a href="a06-outdated.html" class="nav-btn">A06</a>
+      <a href="a07-auth.html" class="nav-btn">A07</a>
+      <a href="a08-integrity.html" class="nav-btn">A08</a>
+      <a href="a09-logging.html" class="nav-btn">A09</a>
+      <a href="a10-ssrf.html" class="nav-btn">A10</a>
+    </div>
+  </header>
+
+  <div class="container">
+    <section class="case-card">
+      <div class="case-header">
+        <h2 class="case-title">A05: Security Misconfiguration (Configuración Insegura)</h2>
+        <span class="badge">A05:2021</span>
+      </div>
+      <p class="description">Directivas de depuración activadas en servidores de producción y cabeceras de seguridad ausentes.</p>
+
+      <div class="lab-box">
+        <h4>Simulación de Excepción Interna de Servidor</h4>
+        <div class="input-group">
+          <button class="action-btn" onclick="test(false)">Ejecutar con display_errors = On</button>
+          <button class="action-btn success" onclick="test(true)">Ejecutar con display_errors = Off</button>
+        </div>
+        <div id="res" class="output"></div>
+      </div>
+
+      <div class="code-grid">
+        <div class="code-pane">
+          <div class="code-pane-title vuln">❌ php.ini Inseguro</div>
+          <pre>display_errors = On
+display_startup_errors = On</pre>
+        </div>
+        <div class="code-pane">
+          <div class="code-pane-title sec">✅ php.ini Hardening</div>
+          <pre>display_errors = Off
+log_errors = On
+error_log = /var/log/php_errors.log</pre>
+        </div>
+      </div>
+
+      <div class="pagination">
+        <a href="a04-design.html" class="nav-btn">⬅ Anterior: A04</a>
+        <a href="a06-outdated.html" class="nav-btn">Siguiente: A06 ➡</a>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    function test(secure) {
+      const res = document.getElementById('res');
+      res.style.display = 'block';
+      if (!secure) {
+        res.className = 'output vulnerable';
+        res.innerHTML = `⚠️ [FUGA DE INFORMACIÓN TÉCNICA]: Fatal Error: PDOException: Access denied for 'root'@'192.168.1.5' in /var/www/config/db.php on line 12. Rutas del servidor expuestas.`;
+      } else {
+        res.className = 'output secure';
+        res.innerHTML = `🛡️ [RESPUESTA SANITIZADA]: HTTP 500 - Ha ocurrido un error interno. El código de rastreo es #ERR-9812. (Detalles guardados en log privado).`;
+      }
+    }
+  </script>
+</body>
+</html>

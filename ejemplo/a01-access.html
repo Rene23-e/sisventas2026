@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>A01: Broken Access Control</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <div class="header-title">OWASP Top 10 (2021) - Navegación</div>
+    <div class="nav-buttons">
+      <a href="index.html" class="nav-btn">Inicio</a>
+      <a href="a01-access.html" class="nav-btn active">A01</a>
+      <a href="a02-crypto.html" class="nav-btn">A02</a>
+      <a href="a03-injection.html" class="nav-btn">A03</a>
+      <a href="a04-design.html" class="nav-btn">A04</a>
+      <a href="a05-misconfig.html" class="nav-btn">A05</a>
+      <a href="a06-outdated.html" class="nav-btn">A06</a>
+      <a href="a07-auth.html" class="nav-btn">A07</a>
+      <a href="a08-integrity.html" class="nav-btn">A08</a>
+      <a href="a09-logging.html" class="nav-btn">A09</a>
+      <a href="a10-ssrf.html" class="nav-btn">A10</a>
+    </div>
+  </header>
+
+  <div class="container">
+    <section class="case-card">
+      <div class="case-header">
+        <h2 class="case-title">A01: Broken Access Control (Control de Acceso Deficiente)</h2>
+        <span class="badge">A01:2021</span>
+      </div>
+      <p class="description">Falla en la que el usuario puede forzar IDs en la URL o peticiones para acceder a registros privados ajenos (IDOR).</p>
+
+      <div class="lab-box">
+        <h4>Simulador de Consulta de Factura (Tu ID de sesión actual es: 101)</h4>
+        <div class="input-group">
+          <label style="align-self:center;">Factura ID:</label>
+          <input type="number" id="input-id" value="105">
+          <button class="action-btn" onclick="test(false)">Petición Insegura (IDOR)</button>
+          <button class="action-btn success" onclick="test(true)">Petición Segura (Validada)</button>
+        </div>
+        <div id="res" class="output"></div>
+      </div>
+
+      <div class="code-grid">
+        <div class="code-pane">
+          <div class="code-pane-title vuln">❌ Vulnerable (PHP)</div>
+          <pre>$id = $_GET['id'];
+$query = "SELECT * FROM facturas WHERE id = $id";</pre>
+        </div>
+        <div class="code-pane">
+          <div class="code-pane-title sec">✅ Seguro</div>
+          <pre>$stmt = $pdo->prepare("SELECT * FROM facturas WHERE id = ? AND user_id = ?");
+$stmt->execute([$_GET['id'], $_SESSION['user_id']]);</pre>
+        </div>
+      </div>
+
+      <div class="pagination">
+        <a href="index.html" class="nav-btn">⬅ Inicio</a>
+        <a href="a02-crypto.html" class="nav-btn">Siguiente: A02 ➡</a>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    function test(secure) {
+      const id = document.getElementById('input-id').value;
+      const res = document.getElementById('res');
+      res.style.display = 'block';
+      if (!secure) {
+        res.className = 'output vulnerable';
+        res.innerHTML = `⚠️ [IDOR EJECUTADO] Factura #${id} leída sin verificar propiedad. Datos expuestos: Cliente ajeno (Monto $1,890.00).`;
+      } else {
+        if (id !== "101") {
+          res.className = 'output secure';
+          res.innerHTML = `🛡️ [ACCESO DENEGADO (403)] La factura #${id} no corresponde al usuario activo en la sesión (101).`;
+        } else {
+          res.className = 'output secure';
+          res.innerHTML = `✅ [AUTORIZADO] Factura propia #${id} obtenida correctamente.`;
+        }
+      }
+    }
+  </script>
+</body>
+</html>

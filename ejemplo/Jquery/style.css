@@ -1,0 +1,25 @@
+body {
+    font-family: Arial, sans-serif;
+    background:whitesmoke;
+    padding: 30px;
+}
+
+h1 {
+    color:blueviolet;
+    margin-bottom: 5px;
+}
+
+h2 {
+    color:aqua;
+    margin-top: 0;
+}
+
+p {
+    color:brown;
+    margin-bottom: 25px;
+}
+
+label {
+    font-weight: bold;
+    color:black;
+}

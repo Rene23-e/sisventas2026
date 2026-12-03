@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formulario para jQuery</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <h1>REGISTRO DE PRODUCTOS</h1>
+    <h2>Ingrese el producto</h2>
+    <p>Este formulario es esencial para registrar el producto a vender</p>
+
+    <form id="form">
+        <label for="nombre">Nombre del Plato:</label>
+        <input type="text" id="nombre"> 
+        <br><br>
+
+        <label for="cantidad">Cantidad:</label>
+        <input type="number" id="cantidad">
+        <br><br>
+
+        <label for="precio">Precio:</label>
+        <input type="number" step="0.1" id="precio">
+        <br><br>
+
+        <label for="stock">Stock:</label>
+        <input type="number" id="stock">
+        <br><br>
+
+        <button type="submit" id="btnIngresar">Ingresar</button>
+        <button type="reset">Limpiar</button>
+    </form>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

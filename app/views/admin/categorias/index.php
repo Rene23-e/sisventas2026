@@ -49,7 +49,9 @@
                         render: function(data, type, row){
                             return `
                                 <a href="<?= BASE_URL ?>/admin/categorias/editar/${row.id}" class="btn btn-sm btn-primary">Editar</a>
-                                <button class="btn btn-sm btn-danger" onclick="eliminarCategoria(${row.id})">Eliminar</button>
+                                <form action="<?= BASE_URL ?>/admin/categorias/eliminar/${row.id}" method="POST" class="d-inline" onsubmit="return confirm('¿Estás seguro de desactivar esta categoría?');">
+                                    <button type="submit" class="btn btn-sm btn-danger">Desactivar</button>
+                                </form>
                             `;
                         } 
                     }

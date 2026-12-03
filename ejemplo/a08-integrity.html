@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>A08: Data Integrity Failures</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <div class="header-title">OWASP Top 10 (2021) - Navegación</div>
+    <div class="nav-buttons">
+      <a href="index.html" class="nav-btn">Inicio</a>
+      <a href="a01-access.html" class="nav-btn">A01</a>
+      <a href="a02-crypto.html" class="nav-btn">A02</a>
+      <a href="a03-injection.html" class="nav-btn">A03</a>
+      <a href="a04-design.html" class="nav-btn">A04</a>
+      <a href="a05-misconfig.html" class="nav-btn">A05</a>
+      <a href="a06-outdated.html" class="nav-btn">A06</a>
+      <a href="a07-auth.html" class="nav-btn">A07</a>
+      <a href="a08-integrity.html" class="nav-btn active">A08</a>
+      <a href="a09-logging.html" class="nav-btn">A09</a>
+      <a href="a10-ssrf.html" class="nav-btn">A10</a>
+    </div>
+  </header>
+
+  <div class="container">
+    <section class="case-card">
+      <div class="case-header">
+        <h2 class="case-title">A08: Software and Data Integrity Failures (Fallas en la Integridad)</h2>
+        <span class="badge">A08:2021</span>
+      </div>
+      <p class="description">Uso de scripts CDN externos sin validación de integridad criptográfica (Subresource Integrity - SRI).</p>
+
+      <div class="lab-box">
+        <h4>Inclusión de CDN Externa</h4>
+        <div class="input-group">
+          <button class="action-btn" onclick="test(false)">Cargar Script sin SRI</button>
+          <button class="action-btn success" onclick="test(true)">Cargar Script con Hash SRI (SHA-384)</button>
+        </div>
+        <div id="res" class="output"></div>
+      </div>
+
+      <div class="code-grid">
+        <div class="code-pane">
+          <div class="code-pane-title vuln">❌ Sin Validación</div>
+          <pre>&lt;script src="https://cdn.example.com/app.js"&gt;&lt;/script&gt;</pre>
+        </div>
+        <div class="code-pane">
+          <div class="code-pane-title sec">✅ Con SRI</div>
+          <pre>&lt;script src="https://cdn.example.com/app.js"
+  integrity="sha384-oqVuAfXRKap7fdgcCY5uykM6..."
+  crossorigin="anonymous"&gt;&lt;/script&gt;</pre>
+        </div>
+      </div>
+
+      <div class="pagination">
+        <a href="a07-auth.html" class="nav-btn">⬅ Anterior: A07</a>
+        <a href="a09-logging.html" class="nav-btn">Siguiente: A09 ➡</a>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    function test(secure) {
+      const res = document.getElementById('res');
+      res.style.display = 'block';
+      if (!secure) {
+        res.className = 'output vulnerable';
+        res.innerHTML = `⚠️ [RIESGO DE ALTERACIÓN]: Si la CDN es manipulada por un intermediario, se inyectará código JavaScript malicioso en el navegador sin aviso.`;
+      } else {
+        res.className = 'output secure';
+        res.innerHTML = `🛡️ [INTEGRIDAD VERIFICADA]: El navegador calcula el hash del contenido recibido y bloquea la ejecución si difiere del checksum declarado.`;
+      }
+    }
+  </script>
+</body>
+</html>

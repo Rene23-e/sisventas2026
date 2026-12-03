@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>A10: SSRF</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <div class="header-title">OWASP Top 10 (2021) - Navegación</div>
+    <div class="nav-buttons">
+      <a href="index.html" class="nav-btn">Inicio</a>
+      <a href="a01-access.html" class="nav-btn">A01</a>
+      <a href="a02-crypto.html" class="nav-btn">A02</a>
+      <a href="a03-injection.html" class="nav-btn">A03</a>
+      <a href="a04-design.html" class="nav-btn">A04</a>
+      <a href="a05-misconfig.html" class="nav-btn">A05</a>
+      <a href="a06-outdated.html" class="nav-btn">A06</a>
+      <a href="a07-auth.html" class="nav-btn">A07</a>
+      <a href="a08-integrity.html" class="nav-btn">A08</a>
+      <a href="a09-logging.html" class="nav-btn">A09</a>
+      <a href="a10-ssrf.html" class="nav-btn active">A10</a>
+    </div>
+  </header>
+
+  <div class="container">
+    <section class="case-card">
+      <div class="case-header">
+        <h2 class="case-title">A10: Server-Side Request Forgery (SSRF)</h2>
+        <span class="badge">A10:2021</span>
+      </div>
+      <p class="description">El servidor realiza peticiones HTTP a direcciones enviadas por el usuario sin filtrar rangos privados (ej. metadatos de AWS/GCP o red local).</p>
+
+      <div class="lab-box">
+        <h4>Descarga Remota de Archivos / Avatares</h4>
+        <div class="input-group">
+          <input type="text" id="target" value="http://169.254.169.254/latest/meta-data/">
+          <button class="action-btn" onclick="test(false)">Petición Directa (Sin Whitelist)</button>
+          <button class="action-btn success" onclick="test(true)">Petición con Lista Blanca</button>
+        </div>
+        <div id="res" class="output"></div>
+      </div>
+
+      <div class="code-grid">
+        <div class="code-pane">
+          <div class="code-pane-title vuln">❌ Vulnerable</div>
+          <pre>$content = file_get_contents($_POST['url']);</pre>
+        </div>
+        <div class="code-pane">
+          <div class="code-pane-title sec">✅ Lista Blanca de Dominios</div>
+          <pre>$allowed = ['images.unsplash.com'];
+$host = parse_url($url, PHP_URL_HOST);
+if (!in_array($host, $allowed)) { die("Bloqueado"); }</pre>
+        </div>
+      </div>
+
+      <div class="pagination">
+        <a href="a09-logging.html" class="nav-btn">⬅ Anterior: A09</a>
+        <a href="index.html" class="nav-btn">Volver al Inicio 🏠</a>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    function test(secure) {
+      const url = document.getElementById('target').value;
+      const res = document.getElementById('res');
+      res.style.display = 'block';
+      if (!secure) {
+        res.className = 'output vulnerable';
+        res.innerHTML = `⚠️ [SSRF CRÍTICO]: Petición realizada a ${url}. Credenciales de metadatos de máquina virtual expuestas.`;
+      } else {
+        res.className = 'output secure';
+        res.innerHTML = `🛡️ [SOLICITUD BLOQUEADA]: Host no pertenece a la lista blanca de dominios permitidos. Se descartan IPs privadas (RFC 1918) y metadatos de nube.`;
+      }
+    }
+  </script>
+</body>
+</html>

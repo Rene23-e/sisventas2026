@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>A02: Cryptographic Failures</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <div class="header-title">OWASP Top 10 (2021) - Navegación</div>
+    <div class="nav-buttons">
+      <a href="index.html" class="nav-btn">Inicio</a>
+      <a href="a01-access.html" class="nav-btn">A01</a>
+      <a href="a02-crypto.html" class="nav-btn active">A02</a>
+      <a href="a03-injection.html" class="nav-btn">A03</a>
+      <a href="a04-design.html" class="nav-btn">A04</a>
+      <a href="a05-misconfig.html" class="nav-btn">A05</a>
+      <a href="a06-outdated.html" class="nav-btn">A06</a>
+      <a href="a07-auth.html" class="nav-btn">A07</a>
+      <a href="a08-integrity.html" class="nav-btn">A08</a>
+      <a href="a09-logging.html" class="nav-btn">A09</a>
+      <a href="a10-ssrf.html" class="nav-btn">A10</a>
+    </div>
+  </header>
+
+  <div class="container">
+    <section class="case-card">
+      <div class="case-header">
+        <h2 class="case-title">A02: Cryptographic Failures (Fallas Criptográficas)</h2>
+        <span class="badge">A02:2021</span>
+      </div>
+      <p class="description">Almacenamiento de contraseñas o tokens en texto plano o con algoritmos obsoletos (MD5/SHA1).</p>
+
+      <div class="lab-box">
+        <h4>Almacenar Contraseña en Base de Datos</h4>
+        <div class="input-group">
+          <input type="text" id="pass" value="AdminPass2026!">
+          <button class="action-btn" onclick="test(false)">Texto Plano / MD5</button>
+          <button class="action-btn success" onclick="test(true)">Argon2id Hash</button>
+        </div>
+        <div id="res" class="output"></div>
+      </div>
+
+      <div class="code-grid">
+        <div class="code-pane">
+          <div class="code-pane-title vuln">❌ Débil</div>
+          <pre>$hash = md5($password); // Inseguro frente a rainbow tables</pre>
+        </div>
+        <div class="code-pane">
+          <div class="code-pane-title sec">✅ Seguro</div>
+          <pre>$hash = password_hash($password, PASSWORD_ARGON2ID);</pre>
+        </div>
+      </div>
+
+      <div class="pagination">
+        <a href="a01-access.html" class="nav-btn">⬅ Anterior: A01</a>
+        <a href="a03-injection.html" class="nav-btn">Siguiente: A03 ➡</a>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    function test(secure) {
+      const p = document.getElementById('pass').value;
+      const res = document.getElementById('res');
+      res.style.display = 'block';
+      if (!secure) {
+        res.className = 'output vulnerable';
+        res.innerHTML = `⚠️ [GUARDADO SIN PROTECCIÓN]: "${p}" (o MD5: 5ebe2294ecd0e0f08eab7690d2a6ee69). Vulnerable a descifrado inmediato.`;
+      } else {
+        res.className = 'output secure';
+        res.innerHTML = `🛡️ [KDF RESISTENTE]: $argon2id$v=19$m=65536,t=4,p=1$c2FsdDIwMjY$kPq... Salt único y alto coste computacional.`;
+      }
+    }
+  </script>
+</body>
+</html>

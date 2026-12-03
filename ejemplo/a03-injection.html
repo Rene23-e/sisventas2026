@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>A03: Injection</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <div class="header-title">OWASP Top 10 (2021) - Navegación</div>
+    <div class="nav-buttons">
+      <a href="index.html" class="nav-btn">Inicio</a>
+      <a href="a01-access.html" class="nav-btn">A01</a>
+      <a href="a02-crypto.html" class="nav-btn">A02</a>
+      <a href="a03-injection.html" class="nav-btn active">A03</a>
+      <a href="a04-design.html" class="nav-btn">A04</a>
+      <a href="a05-misconfig.html" class="nav-btn">A05</a>
+      <a href="a06-outdated.html" class="nav-btn">A06</a>
+      <a href="a07-auth.html" class="nav-btn">A07</a>
+      <a href="a08-integrity.html" class="nav-btn">A08</a>
+      <a href="a09-logging.html" class="nav-btn">A09</a>
+      <a href="a10-ssrf.html" class="nav-btn">A10</a>
+    </div>
+  </header>
+
+  <div class="container">
+    <section class="case-card">
+      <div class="case-header">
+        <h2 class="case-title">A03: Injection (Inyección SQL)</h2>
+        <span class="badge">A03:2021</span>
+      </div>
+      <p class="description">Entrada de usuario concatenada directamente en sentencias del motor SQL.</p>
+
+      <div class="lab-box">
+        <h4>Login Bypass por Inyección SQL</h4>
+        <div class="input-group">
+          <input type="text" id="payload" value="admin' OR '1'='1">
+          <button class="action-btn" onclick="test(false)">Ejecutar Consulta Concatenada</button>
+          <button class="action-btn success" onclick="test(true)">Ejecutar Sentencia Preparada (PDO)</button>
+        </div>
+        <div id="res" class="output"></div>
+      </div>
+
+      <div class="code-grid">
+        <div class="code-pane">
+          <div class="code-pane-title vuln">❌ Vulnerable</div>
+          <pre>$sql = "SELECT * FROM users WHERE user = '" . $_POST['user'] . "'";</pre>
+        </div>
+        <div class="code-pane">
+          <div class="code-pane-title sec">✅ Seguro</div>
+          <pre>$stmt = $pdo->prepare("SELECT * FROM users WHERE user = :user");
+$stmt->execute(['user' => $_POST['user']]);</pre>
+        </div>
+      </div>
+
+      <div class="pagination">
+        <a href="a02-crypto.html" class="nav-btn">⬅ Anterior: A02</a>
+        <a href="a04-design.html" class="nav-btn">Siguiente: A04 ➡</a>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    function test(secure) {
+      const q = document.getElementById('payload').value;
+      const res = document.getElementById('res');
+      res.style.display = 'block';
+      if (!secure) {
+        res.className = 'output vulnerable';
+        res.innerHTML = `⚠️ [SQLi EXITOSO] SELECT * FROM users WHERE user = '${q}' -> La condición tautológica '1'='1 evadió la autenticación. Bienvenido, Admin.`;
+      } else {
+        res.className = 'output secure';
+        res.innerHTML = `🛡️ [INYECCIÓN NEUTRALIZADA] El motor evaluó "${q}" como literal de cadena. 0 coincidencias.`;
+      }
+    }
+  </script>
+</body>
+</html>
