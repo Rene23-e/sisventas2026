@@ -153,6 +153,19 @@ class Usuarios extends Model
         return $stmt->rowCount() === 1;
     }
 
+    public function actualizarPassword(int $id, string $passwordHash): bool
+    {
+        $sql = "UPDATE {$this->table}
+                SET password_hash = :password_hash
+                WHERE id = :id AND activo = 1";
+        $stmt = self::$db->prepare($sql);
+        $stmt->execute([
+            ':password_hash' => $passwordHash,
+            ':id' => $id
+        ]);
+        return $stmt->rowCount() === 1;
+    }
+
     public function actualizar($data)
     {
         $params = [
