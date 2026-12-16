@@ -46,7 +46,7 @@ class CategoriasController extends Controller
         $orderDir = $_GET['order'][0]['dir'] ?? 'asc';
         $draw = $draw === false ? 1 : max(1, $draw);
         $start = $start === false ? 0 : max(0, $start);
-        $length = $length === false ? 10 : min(100, max(1, $length));
+        $length = $length === false ? 10 : ($length === -1 ? -1 : min(100, max(1, $length)));
         $orderColumnIndex = $orderColumnIndex === false ? 1 : $orderColumnIndex;
         $orderDir = is_string($orderDir) ? $orderDir : 'asc';
 

@@ -1,0 +1,211 @@
+body[data-module] {
+    --module-page: #f5f7fa;
+    --module-surface: #ffffff;
+    --module-nav: #eef2f6;
+    --module-accent: #607d9b;
+    --module-soft: #e7edf4;
+    --module-border: #e0e6ed;
+    background-color: var(--module-page);
+    color: #344256;
+}
+
+body[data-module="admin"] {
+    --module-page: #f4f7fb;
+    --module-nav: #eaf1f8;
+    --module-accent: #5f83a5;
+    --module-soft: #e2edf7;
+    --module-border: #dce6f0;
+}
+
+body[data-module="tienda"] {
+    --module-page: #f4f8f5;
+    --module-nav: #eaf3ec;
+    --module-accent: #648d73;
+    --module-soft: #e1eee4;
+    --module-border: #dce9df;
+}
+
+body[data-module="admision"] {
+    --module-page: #f7f5fa;
+    --module-nav: #f0edf7;
+    --module-accent: #8173a4;
+    --module-soft: #eae6f3;
+    --module-border: #e5dfef;
+}
+
+body[data-module] #page-topbar {
+    background-color: var(--module-surface);
+    border-bottom: 1px solid var(--module-border);
+}
+
+body[data-module] .topnav {
+    background-color: var(--module-nav);
+    box-shadow: 0 3px 12px rgba(37, 54, 74, .05);
+}
+
+body[data-module] .topnav .navbar-nav .nav-link {
+    color: #4c5d72;
+    border-radius: 8px;
+    transition: background-color .15s ease, color .15s ease;
+}
+
+body[data-module] .topnav .navbar-nav .nav-link:hover,
+body[data-module] .topnav .navbar-nav .nav-link:focus,
+body[data-module] .topnav .navbar-nav .nav-link.active {
+    color: var(--module-accent);
+    background-color: var(--module-soft);
+}
+
+body[data-module] .card {
+    background-color: var(--module-surface);
+    border: 1px solid var(--module-border);
+    border-radius: 12px;
+    box-shadow: 0 5px 18px rgba(37, 54, 74, .045);
+}
+
+body[data-module] .btn-primary {
+    color: #fff;
+    background-color: var(--module-accent);
+    border-color: var(--module-accent);
+}
+
+body[data-module] .btn-primary:hover,
+body[data-module] .btn-primary:focus {
+    background-color: #506f8d;
+    border-color: #506f8d;
+}
+
+body[data-module] .form-control:focus {
+    border-color: var(--module-accent);
+    box-shadow: 0 0 0 .2rem var(--module-soft);
+}
+
+body[data-module] .table-primary,
+body[data-module] .table-primary > th,
+body[data-module] .table-primary > td {
+    color: #3e526a;
+    background-color: var(--module-soft);
+}
+
+body.auth-page {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #edf3fa 0%, #f7f9fc 58%, #e8eff7 100%);
+    color: #344256;
+}
+
+.auth-page .card {
+    border: 1px solid #e3eaf2;
+    border-radius: 16px;
+    box-shadow: 0 12px 36px rgba(37, 54, 74, .12);
+}
+
+.auth-brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    text-align: center;
+}
+
+.auth-brand__mark {
+    display: grid;
+    width: 190px;
+    height: 104px;
+    margin-bottom: 14px;
+    place-items: center;
+    border: 1px solid #dfe8f2;
+    border-radius: 28px;
+    background: linear-gradient(145deg, #fff 0%, #edf3fa 100%);
+    box-shadow: 0 10px 24px rgba(37, 54, 74, .11);
+}
+
+.auth-brand__logo {
+    display: block;
+    width: 160px;
+    height: 84px;
+    object-fit: contain;
+}
+
+.auth-brand__name {
+    margin: 0;
+    color: #263a58;
+    font-size: 1.3rem;
+    font-weight: 800;
+    letter-spacing: .12em;
+    line-height: 1.2;
+}
+
+.auth-brand__tagline {
+    margin: 5px 0 0;
+    color: #73839a;
+    font-size: .9rem;
+    letter-spacing: .02em;
+}
+
+.auth-page .form-control:focus {
+    border-color: #8ba9c6;
+    box-shadow: 0 0 0 .2rem rgba(139, 169, 198, .22);
+}
+
+.auth-page .btn-primary {
+    background-color: #6689aa;
+    border-color: #6689aa;
+}
+
+.auth-page .btn-primary:hover,
+.auth-page .btn-primary:focus {
+    background-color: #567b9d;
+    border-color: #567b9d;
+}
+
+.auth-page .btn-link {
+    color: #587d9e;
+}
+
+.brand-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    line-height: 1.2 !important;
+}
+
+.brand-logo {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 165px;
+    max-height: 46px;
+    object-fit: contain;
+}
+
+.brand-title {
+    color: #43566c;
+    font-size: 13px;
+    letter-spacing: .06em;
+}
+
+@media (max-width: 575.98px) {
+    .auth-brand__mark {
+        width: 170px;
+        height: 92px;
+        border-radius: 24px;
+    }
+
+    .auth-brand__logo {
+        width: 142px;
+        height: 72px;
+    }
+
+    .auth-brand__name {
+        font-size: 1.2rem;
+    }
+
+    .brand-logo {
+        max-width: 128px;
+        max-height: 40px;
+    }
+
+    .brand-title {
+        font-size: 12px;
+    }
+}

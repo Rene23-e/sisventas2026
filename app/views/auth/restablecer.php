@@ -7,6 +7,7 @@
   <title>Login - SIGI</title>
   <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+  <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/module-palette.css">
   <?php
   if ($datosSistema['favicon'] != '') {
     $ruta_favicon = BASE_URL . '/images/' . $datosSistema['favicon'];
@@ -30,10 +31,6 @@
       box-shadow: 0 0 10px rgba(0, 0, 0, 0.15);
     }
 
-    .logo {
-      width: 200px;
-      margin-bottom: 10px;
-    }
   </style>
 </head>
 <?php
@@ -41,21 +38,21 @@
 
 ?>
 
-<body style="background-color: <?= $datosSistema['color_correo'] ?>;">
+<body class="auth-page">
   <div class="container d-flex align-items-center justify-content-center login-container">
     <div class="col-md-6 col-lg-6">
       <div class="card p-4">
         <div class="text-center">
           <?php
-          if ($datosSistema['logo'] != '') {
-            $ruta_logo = BASE_URL . '/images/' . $datosSistema['logo'];
-          } else {
-            $ruta_logo = BASE_URL . '/img/logo_completo.png';
-          }
+          $ruta_logo = BASE_URL . '/img/logo-tecnologico-marca.svg';
           ?>
-          <img src="<?= $ruta_logo ?>" alt="Logo SIGI" class="logo">
-          <h4 class="mb-2">SIGI</h4>
-          <p class="text-muted mb-4">Sistema Integrado de Gestión Institucional</p>
+          <div class="auth-brand">
+            <span class="auth-brand__mark">
+              <img src="<?= htmlspecialchars($ruta_logo, ENT_QUOTES, 'UTF-8') ?>" alt="Logo tecnológico de SISVENTAS" class="auth-brand__logo">
+            </span>
+            <h1 class="auth-brand__name">SIGI</h1>
+            <p class="auth-brand__tagline">Sistema Integrado de Gestión Institucional</p>
+          </div>
         </div>
         <?php if (!empty($_SESSION['flash_success'])): ?>
           <div class="alert alert-success alert-dismissible">
@@ -78,7 +75,6 @@
         <?php endif; ?>
         <form action="<?= BASE_URL ?>/guardarNuevaPassword" method="post">
           <input type="hidden" name="token" value="<?= htmlspecialchars($token) ?>">
-          <input type="hidden" name="data" value="<?= htmlspecialchars($data) ?>">
           <div class="form-group">
             <label for="password">Contraseña</label>
             <div class="input-group">

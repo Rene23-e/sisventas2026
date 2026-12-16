@@ -1,4 +1,7 @@
 vendor/
+.env
+.env.*
+!.env.example
 config.php
 public/images/*.jpg
 public/images/*.ico

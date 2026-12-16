@@ -18,20 +18,14 @@ class Ventas extends Model{
     }
 
     public function usuariosActivos(){
-        $sql = "SELECT id, CONCAT(nombre, ' ', apellidos) AS nombre
-                FROM usuarios
-                WHERE activo = 1
-                ORDER BY nombre, apellidos";
+        $sql = "SELECT id, CONCAT(nombre, ' ', apellidos) AS nombre FROM usuarios WHERE activo = 1 ORDER BY nombre, apellidos";
         $preparado = self::$db->prepare($sql);
         $preparado->execute();
         return $preparado->fetchAll(PDO::FETCH_ASSOC);
     }
 
     public function productosDisponibles(){
-        $sql = "SELECT id, codigo_sku, nombre, precio_venta, stock_actual
-                FROM productos
-                WHERE activo = 1 AND stock_actual > 0
-                ORDER BY nombre";
+        $sql = "SELECT id, codigo_sku, nombre, precio_venta, stock_actual FROM productos WHERE activo = 1 AND stock_actual > 0 ORDER BY nombre";
         $preparado = self::$db->prepare($sql);
         $preparado->execute();
         return $preparado->fetchAll(PDO::FETCH_ASSOC);
@@ -48,10 +42,7 @@ class Ventas extends Model{
     }
 
     public function detalle(int $ventaId){
-        $sql = "SELECT dv.*, p.codigo_sku, p.nombre AS producto_nombre
-                FROM {$this->table_detalle} dv
-                INNER JOIN productos p ON p.id = dv.producto_id
-                WHERE dv.venta_id = :venta_id";
+        $sql = "SELECT dv.*, p.codigo_sku, p.nombre AS producto_nombre FROM {$this->table_detalle} dv INNER JOIN productos p ON p.id = dv.producto_id WHERE dv.venta_id = :venta_id";
         $preparado = self::$db->prepare($sql);
         $preparado->execute([':venta_id' => $ventaId]);
         return $preparado->fetchAll(PDO::FETCH_ASSOC);
@@ -61,33 +52,19 @@ class Ventas extends Model{
         self::$db->beginTransaction();
 
         try {
-            $sqlVenta = "INSERT INTO {$this->table}
-                         (usuario_id, total_venta, estado, metodo_pago)
-                         VALUES (:usuario_id, 0, :estado, :metodo_pago)";
+            $sqlVenta = "INSERT INTO {$this->table} (usuario_id, total_venta, estado, metodo_pago) VALUES (:usuario_id, 0, :estado, :metodo_pago)";
             $stmtVenta = self::$db->prepare($sqlVenta);
-            $stmtVenta->execute([
-                ':usuario_id' => $data['usuario_id'],
-                ':estado' => $data['estado'],
-                ':metodo_pago' => $data['metodo_pago']
+            $stmtVenta->execute([':usuario_id' => $data['usuario_id'],':estado' => $data['estado'],':metodo_pago' => $data['metodo_pago']
             ]);
 
             $ventaId = (int) self::$db->lastInsertId();
             $totalVenta = 0;
 
-            $stmtProducto = self::$db->prepare(
-                "SELECT id, precio_venta, stock_actual
-                 FROM productos
-                 WHERE id = :id AND activo = 1
-                 FOR UPDATE"
+            $stmtProducto = self::$db->prepare("SELECT id, precio_venta, stock_actual FROM productos WHERE id = :id AND activo = 1 FOR UPDATE"
             );
-            $stmtDetalle = self::$db->prepare(
-                "INSERT INTO {$this->table_detalle}
-                 (venta_id, producto_id, cantidad, precio_unitario, subtotal)
-                 VALUES (:venta_id, :producto_id, :cantidad, :precio_unitario, :subtotal)"
+            $stmtDetalle = self::$db->prepare("INSERT INTO {$this->table_detalle} (venta_id, producto_id, cantidad, precio_unitario, subtotal) VALUES (:venta_id, :producto_id, :cantidad, :precio_unitario, :subtotal)"
             );
-            $stmtStock = self::$db->prepare(
-                "UPDATE productos SET stock_actual = stock_actual - :cantidad
-                 WHERE id = :id"
+            $stmtStock = self::$db->prepare("UPDATE productos SET stock_actual = stock_actual - :cantidad WHERE id = :id"
             );
 
             foreach ($data['items'] as $item) {
@@ -112,34 +89,23 @@ class Ventas extends Model{
                 $subtotal = $precio * $cantidad;
                 $totalVenta += $subtotal;
 
-                $stmtDetalle->execute([
-                    ':venta_id' => $ventaId,
-                    ':producto_id' => $productoId,
-                    ':cantidad' => $cantidad,
-                    ':precio_unitario' => $precio,
-                    ':subtotal' => $subtotal
+                $stmtDetalle->execute([':venta_id' => $ventaId,':producto_id' => $productoId,':cantidad' => $cantidad,':precio_unitario' => $precio, ':subtotal' => $subtotal
                 ]);
                 if ($data['estado'] !== 'Cancelado') {
-                    $stmtStock->execute([
-                        ':cantidad' => $cantidad,
-                        ':id' => $productoId
+                    $stmtStock->execute([':cantidad' => $cantidad,':id' => $productoId
                     ]);
                 }
             }
 
-            $stmtTotal = self::$db->prepare(
-                "UPDATE {$this->table} SET total_venta = :total WHERE id = :id"
+            $stmtTotal = self::$db->prepare("UPDATE {$this->table} SET total_venta = :total WHERE id = :id"
             );
-            $stmtTotal->execute([
-                ':total' => $totalVenta,
-                ':id' => $ventaId
+            $stmtTotal->execute([':total' => $totalVenta,':id' => $ventaId
             ]);
 
             self::$db->commit();
             return $ventaId;
         } catch (\Throwable $exception) {
-            if (self::$db->inTransaction()) {
-                self::$db->rollBack();
+            if (self::$db->inTransaction()) {self::$db->rollBack();
             }
             throw $exception;
         }

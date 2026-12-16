@@ -6,9 +6,7 @@
     </h3>
 
     <div class="d-flex justify-content-between align-items-center mb-3">
-        <a href="<?= BASE_URL ?>/admin/ventas/nuevo" class="btn btn-success">
-            Nueva venta
-        </a>
+        <a href="<?= BASE_URL ?>/admin/ventas/nuevo" class="btn btn-success">Nueva venta</a>
         <input type="text" id="buscarVenta" class="form-control w-25" placeholder="Buscar venta...">
     </div>
 

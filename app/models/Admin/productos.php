@@ -30,6 +30,20 @@ class Productos extends Model
         return $preparado->fetchAll(PDO::FETCH_ASSOC);
         
     }
+
+    public function buscarPorCategoria(int $categoriaId)
+    {
+        $sql = "SELECT p.id, p.codigo_sku, p.nombre, p.descripcion, p.precio_venta, p.stock_actual
+                FROM {$this->table} p
+                INNER JOIN categorias c ON p.categoria_id = c.id
+                WHERE p.categoria_id = :categoria_id AND p.activo = 1 AND c.activo = 1
+                ORDER BY (p.stock_actual > 0) DESC, p.nombre ASC";
+        $stmt = self::$db->prepare($sql);
+        $stmt->bindValue(':categoria_id', $categoriaId, PDO::PARAM_INT);
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
     public function ver(Int $id){
         $params = [':id' => $id];
         $sql = "SELECT * FROM {$this->table} WHERE id=:id";

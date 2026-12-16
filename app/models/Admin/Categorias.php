@@ -53,13 +53,18 @@ class Categorias extends Model{
         $orderColumn = $columns[$orderColumnIndex] ?? 'nombre';
         $orderDir = strtolower($orderDir) === 'desc' ? 'DESC' : 'ASC';
         $total = (int) self::$db->query("SELECT COUNT(*) FROM {$this->table}")->fetchColumn();
-        $sql = "SELECT id, nombre, descripcion, CASE WHEN activo = 1 THEN 'Activo' ELSE 'Inactivo' END AS estado_text
+        $sql = "SELECT id, nombre, descripcion,
+                       CASE WHEN activo = 1 THEN 'Activo' ELSE 'Inactivo' END AS estado_text
                 FROM {$this->table}
-                ORDER BY {$orderColumn} {$orderDir}
-                LIMIT :start, :length";
+                ORDER BY {$orderColumn} {$orderDir}";
+        if ($length !== -1) {
+            $sql .= " LIMIT :start, :length";
+        }
         $stmt = self::$db->prepare($sql);
-        $stmt->bindValue(':start', (int)$start, PDO::PARAM_INT);
-        $stmt->bindValue(':length', (int)$length, PDO::PARAM_INT);
+        if ($length !== -1) {
+            $stmt->bindValue(':start', (int)$start, PDO::PARAM_INT);
+            $stmt->bindValue(':length', (int)$length, PDO::PARAM_INT);
+        }
         $stmt->execute();
         $data = $stmt->fetchAll(PDO::FETCH_ASSOC);
         return ['data' => $data, 'total' => $total];

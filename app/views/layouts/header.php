@@ -12,6 +12,10 @@ if ($logueado):
   $rolAdmin = 1;
   $rolActual = $_SESSION['rol_actual'] ?? null;
 endif;
+
+$moduleTheme = strtolower((string) ($module ?? $_SESSION['modulo_vista'] ?? 'default'));
+$moduleTheme = preg_replace('/[^a-z0-9_-]/', '', $moduleTheme);
+$logoPath = BASE_URL . '/img/logo-tecnologico.svg';
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -24,6 +28,7 @@ endif;
   <link href="<?= BASE_URL ?>/assets/css/sweetalert2.min.css" rel="stylesheet" />
   <link href="<?= BASE_URL ?>/assets/css/icons.min.css" rel="stylesheet" />
   <link href="<?= BASE_URL ?>/assets/css/theme.min.css" rel="stylesheet" type="text/css" />
+  <link href="<?= BASE_URL ?>/assets/css/module-palette.css" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap4.min.css">
   <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.bootstrap4.min.css">
 
@@ -41,23 +46,15 @@ endif;
   <link rel="icon" type="image/x-icon" href="<?= $ruta_favicon; ?>">
 </head>
 
-<body data-sidebar="light">
+<body data-sidebar="light" data-module="<?= htmlspecialchars($moduleTheme, ENT_QUOTES, 'UTF-8') ?>">
   <div id="layout-wrapper">
     <!-- SIEMPRE muestra el header y logo -->
     <?php if ($logueado && isset($isAdmin) && $isAdmin === true): ?>
       <header id="page-topbar">
         <div class="navbar-header">
           <div class="navbar-brand-box d-flex align-items-left">
-            <a href="<?= BASE_URL . '/' . $_SESSION['modulo_vista']; ?>" class="logo">
-              <?php
-              if ($_SESSION['logo'] != '') {
-                $ruta_logo = BASE_URL . '/images/' . $_SESSION['logo'];
-              } else {
-                $ruta_logo = BASE_URL . '/img/logo_completo.png';
-              }
-              ?>
-              <i class="mdi"><img src="<?= $ruta_logo ?>" alt="" width="100px" height="30px"></i>
-              <span>VENTAS</span>
+            <a href="<?= BASE_URL . '/' . $_SESSION['modulo_vista']; ?>" class="logo brand-link">
+              <img src="<?= htmlspecialchars($logoPath, ENT_QUOTES, 'UTF-8') ?>" alt="SISVENTAS - Tienda de tecnología" class="brand-logo">
             </a>
             <button type="button" class="btn btn-sm mr-2 font-size-16 d-lg-none header-item waves-effect waves-light"
               data-toggle="collapse" data-target="#topnav-menu-content">
@@ -98,15 +95,8 @@ endif;
       <header id="page-topbar">
         <div class="navbar-header">
           <div class="navbar-brand-box d-flex align-items-left">
-            <a href="<?= BASE_URL . '/tienda'; ?>" class="logo">
-              <?php
-              if (isset($_SESSION['logo']) && $_SESSION['logo'] != '') {
-                $ruta_logo = BASE_URL . '/images/' . $_SESSION['logo'];
-              } else {
-                $ruta_logo = BASE_URL . '/img/logo_completo.png';
-              }
-              ?>
-              <i class="mdi"><img src="<?= $ruta_logo ?>" alt="" width="100px" height="30px"></i>
+            <a href="<?= BASE_URL . '/tienda'; ?>" class="logo brand-link">
+              <img src="<?= htmlspecialchars($logoPath, ENT_QUOTES, 'UTF-8') ?>" alt="SISVENTAS - Tienda de tecnología" class="brand-logo">
             </a>
 
           </div>

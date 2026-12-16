@@ -1,13 +1,18 @@
+<?php
+$currentTiendaPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+$isTiendaCategories = strpos($currentTiendaPath, '/tienda/categorias') !== false;
+$isTiendaOffers = strpos($currentTiendaPath, '/tienda/ofertas') !== false;
+?>
 <nav class="navbar navbar-light navbar-expand-lg topnav-menu">
     <div class="collapse navbar-collapse" id="topnav-menu-content">
         <ul class="navbar-nav">
             <li class="nav-item">
-                <a class="nav-link" href="<?= BASE_URL ?>/tienda/categorias">
+                <a class="nav-link <?= $isTiendaCategories ? 'active' : '' ?>" href="<?= BASE_URL ?>/tienda/categorias">
                     <i class="mdi mdi-view-dashboard"></i> Categorías
                 </a>
             </li>
             <li class="nav-item">
-                <a class="nav-link <?= ($_SERVER['REQUEST_URI'] === '/admin' ? 'active' : '') ?>"
+                <a class="nav-link <?= $isTiendaOffers ? 'active' : '' ?>"
                     href="<?= BASE_URL ?>/tienda/ofertas">
                     <i class="mdi mdi-home-analytics"></i> Ofertas
                 </a>

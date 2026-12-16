@@ -72,14 +72,35 @@ class UsuariosController extends Controller
             'activo'    => isset($_POST['activo']) && $_POST['activo'] === '0' ? 0 : 1
         ];
 
-        if (
-            !$datos['rol_id'] ||
-            $datos['nombre'] === '' ||
-            $datos['apellidos'] === '' ||
-            !filter_var($datos['email'], FILTER_VALIDATE_EMAIL) ||
-            $datos['password'] === ''
-        ) {
-            $_SESSION['flash_error'] = 'Completa todos los campos obligatorios con datos válidos.';
+        $errores = [];
+        if (!$datos['rol_id']) {
+            $errores[] = 'Selecciona un rol.';
+        }
+        if ($datos['nombre'] === '') {
+            $errores[] = 'Ingresa el nombre.';
+        }
+        if ($datos['apellidos'] === '') {
+            $errores[] = 'Ingresa los apellidos.';
+        }
+        if ($datos['email'] === '') {
+            $errores[] = 'Ingresa el correo electrónico.';
+        } elseif (!filter_var($datos['email'], FILTER_VALIDATE_EMAIL)) {
+            $errores[] = 'El correo electrónico no tiene un formato válido.';
+        }
+        if ($datos['password'] === '') {
+            $errores[] = 'Ingresa una contraseña.';
+        }
+
+        if ($errores) {
+            $_SESSION['old_user_form'] = [
+                'rol_id'    => (string) ($_POST['rol_id'] ?? ''),
+                'nombre'    => $datos['nombre'],
+                'apellidos' => $datos['apellidos'],
+                'email'     => $datos['email'],
+                'telefono'  => $datos['telefono'],
+                'activo'    => $datos['activo']
+            ];
+            $_SESSION['flash_error'] = implode(' ', $errores);
             header('Location: ' . BASE_URL . '/admin/usuarios/nuevo');
             exit;
         }
