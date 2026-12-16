@@ -15,6 +15,10 @@
                         </option>
                     <?php endforeach; ?>
                 </select>
+                <button type="button" class="btn btn-outline-success btn-sm mt-2"
+                        data-toggle="modal" data-target="#modalNuevoCliente">
+                    <i class="fa fa-user-plus"></i> Agregar cliente nuevo
+                </button>
             </div>
 
             <div class="col-md-4 form-group">
@@ -81,9 +85,61 @@
     </form>
 </div>
 
+<div class="modal fade" id="modalNuevoCliente" tabindex="-1" role="dialog"
+     aria-labelledby="modalNuevoClienteTitulo" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalNuevoClienteTitulo">Agregar cliente nuevo</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <form id="formNuevoCliente" data-no-loader>
+                <div class="modal-body">
+                    <div id="errorNuevoCliente" class="alert alert-danger d-none" role="alert"></div>
+                    <div class="form-group">
+                        <label for="nuevoClienteNombre">Nombre:</label>
+                        <input type="text" name="nombre" id="nuevoClienteNombre"
+                               class="form-control" maxlength="100" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="nuevoClienteApellidos">Apellidos:</label>
+                        <input type="text" name="apellidos" id="nuevoClienteApellidos"
+                               class="form-control" maxlength="100" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="nuevoClienteEmail">Correo electrónico:</label>
+                        <input type="email" name="email" id="nuevoClienteEmail"
+                               class="form-control" maxlength="150" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="nuevoClienteTelefono">Teléfono:</label>
+                        <input type="text" name="telefono" id="nuevoClienteTelefono"
+                               class="form-control" maxlength="20">
+                    </div>
+                    <small class="form-text text-muted">
+                        El cliente podrá establecer su contraseña desde la opción de recuperación de contraseña.
+                    </small>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-success" id="guardarNuevoCliente">
+                        <i class="fa fa-user-plus"></i> Guardar cliente
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     const contenedor = document.getElementById('filasProductos');
+    const clienteSelect = document.getElementById('usuario_id');
+    const formNuevoCliente = document.getElementById('formNuevoCliente');
+    const botonGuardarCliente = document.getElementById('guardarNuevoCliente');
+    const errorNuevoCliente = document.getElementById('errorNuevoCliente');
 
     document.getElementById('agregarProducto').addEventListener('click', function () {
         const fila = contenedor.querySelector('.item-producto').cloneNode(true);
@@ -104,6 +160,37 @@ document.addEventListener('DOMContentLoaded', function () {
         const fila = event.target.closest('.item-producto');
         const cantidad = fila.querySelector('.cantidad-input');
         cantidad.max = opcion.dataset.stock || '';
+    });
+
+    formNuevoCliente.addEventListener('submit', async function (event) {
+        event.preventDefault();
+        errorNuevoCliente.classList.add('d-none');
+        botonGuardarCliente.disabled = true;
+
+        try {
+            const respuesta = await fetch('<?= BASE_URL ?>/admin/ventas/crearCliente', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: new URLSearchParams(new FormData(formNuevoCliente)).toString()
+            });
+            const resultado = await respuesta.json();
+
+            if (!respuesta.ok) {
+                throw new Error(resultado.message || 'No se pudo registrar el cliente.');
+            }
+
+            clienteSelect.add(new Option(resultado.nombre, resultado.id, true, true));
+            formNuevoCliente.reset();
+            $('#modalNuevoCliente').modal('hide');
+        } catch (error) {
+            errorNuevoCliente.textContent = error.message || 'No se pudo registrar el cliente.';
+            errorNuevoCliente.classList.remove('d-none');
+        } finally {
+            botonGuardarCliente.disabled = false;
+        }
     });
 });
 </script>

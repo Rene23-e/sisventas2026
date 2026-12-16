@@ -25,6 +25,32 @@ class Usuarios extends Model
         return $preparado->execute($params);
     }
 
+    public function existePorCorreo(string $email): bool
+    {
+        $stmt = self::$db->prepare("SELECT 1 FROM {$this->table} WHERE email = :email LIMIT 1");
+        $stmt->execute([':email' => $email]);
+        return (bool) $stmt->fetchColumn();
+    }
+
+    public function registrarCliente(array $data): int
+    {
+        $registrado = $this->registrar([
+            'rol_id' => 2,
+            'nombre' => $data['nombre'],
+            'apellidos' => $data['apellidos'],
+            'email' => $data['email'],
+            'password' => bin2hex(random_bytes(32)),
+            'telefono' => $data['telefono'],
+            'activo' => 1
+        ]);
+
+        if (!$registrado) {
+            throw new \RuntimeException('No se pudo registrar el cliente.');
+        }
+
+        return (int) self::$db->lastInsertId();
+    }
+
     public function buscar()
     {
         $sql = "SELECT u.*, r.nombre AS rol_nombre

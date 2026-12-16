@@ -3,23 +3,19 @@
 namespace App\Controllers\Admin;
 include_once __DIR__ . '/../../models/Admin/Categorias.php';
 include_once __DIR__ . '/../../models/Admin/Productos.php';
-include_once __DIR__ . '/../../models/Admin/Ventas.php';
 use Core\Controller;
 use App\Models\Admin\Categorias;
 use App\Models\Admin\Productos;
-use App\Models\Admin\Ventas;
 
 class ProductosController extends Controller
 {
 
     protected $categoriasModel;
     protected $productosModel;
-    protected $ventasModel;
     public function __construct()
     {
         $this->categoriasModel = new Categorias();
         $this->productosModel = new Productos();
-        $this->ventasModel = new Ventas();
     }
 
 
@@ -143,19 +139,20 @@ public function guardar(){
     }
   }
   public function eliminar($id){
-        $detalle_ventas = $this->ventasModel->ver_detalle_ventas_Id_producto($id);
-        if($detalle_ventas){
-            $_SESSION['flash_error'] = "No se puede eliminar el producto porque tiene ventas asociadas";
-            header('Location: ' . BASE_URL . '/admin/productos');
-        }else{
-            $eliminar = $this->productosModel->eliminar($id);
-            if($eliminar){
-                $_SESSION['flash_success'] = "Producto eliminado correctamente";
-                header('Location: ' . BASE_URL . '/admin/productos');
-            }else{
-                $_SESSION['flash_error'] = "Error al eliminar el producto";
-                header('Location: ' . BASE_URL . '/admin/productos');
+        $productoId = filter_var($id, FILTER_VALIDATE_INT);
+        if ($productoId === false || $productoId <= 0) {
+            $_SESSION['flash_error'] = 'El producto indicado no es válido.';
+        } else {
+            $resultado = $this->productosModel->eliminar($productoId);
+            if ($resultado === 'deleted') {
+                $_SESSION['flash_success'] = 'Producto eliminado correctamente.';
+            } elseif ($resultado === 'has_sales') {
+                $_SESSION['flash_error'] = 'No se puede eliminar el producto porque tiene ventas asociadas.';
+            } else {
+                $_SESSION['flash_error'] = 'No se encontró un producto activo para eliminar.';
             }
         }
+        header('Location: ' . BASE_URL . '/admin/productos');
+        exit;
     }
 }

@@ -11,7 +11,7 @@ class Ventas extends Model{
         $sql = "SELECT v.*, CONCAT(u.nombre, ' ', u.apellidos) AS usuario_nombre
                 FROM {$this->table} v
                 INNER JOIN usuarios u ON u.id = v.usuario_id
-                ORDER BY v.fecha_venta DESC";
+                ORDER BY v.fecha_venta ASC, v.id ASC";
         $preparado = self::$db->prepare($sql);
         $preparado->execute();
         return $preparado->fetchAll(PDO::FETCH_ASSOC);

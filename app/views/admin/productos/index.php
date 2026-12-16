@@ -33,7 +33,20 @@
                     <td><?= $producto['stock_actual'] ?></td>
                     <td class="p-2">
                         <a class="btn btn-outline-primary" title="Editar" href="<?= BASE_URL ?>/admin/productos/editar/<?= $producto['id'] ?>"><i class="fa fa-edit"></i>></a>
-                        <a class="btn btn-outline-danger" title="Eliminar" href="<?= BASE_URL ?>/admin/productos/eliminar/<?= $producto['id'] ?>" onclick="return confirm('¿Estás seguro de eliminar este producto?');"><i class="fa fa-trash"></i>></a>
+                        <?php if (!empty($producto['tiene_ventas'])): ?>
+                            <button class="btn btn-outline-secondary" type="button" disabled
+                                aria-label="No se puede eliminar: tiene ventas asociadas"
+                                title="No se puede eliminar: tiene ventas asociadas">
+                                <i class="fa fa-lock" aria-hidden="true"></i>
+                            </button>
+                            <small class="d-block text-danger mt-1">No se puede eliminar: tiene ventas asociadas.</small>
+                        <?php else: ?>
+                            <a class="btn btn-outline-danger" title="Se puede eliminar: no tiene ventas asociadas"
+                               href="<?= BASE_URL ?>/admin/productos/eliminar/<?= (int) $producto['id'] ?>"
+                               onclick="return confirm('Este producto no tiene ventas asociadas. ¿Deseas eliminarlo?');">
+                                <i class="fa fa-trash" aria-hidden="true"></i>
+                            </a>
+                        <?php endif; ?>
                     </td>
                 </tr>
                 <?php } ?>

@@ -24,7 +24,13 @@ class Productos extends Model
         return $preparado->execute($params);
     }
     public function buscar(){  
-        $sql = "SELECT p.*, c.nombre AS categoria_nombre FROM {$this->table} p INNER JOIN categorias c ON p.categoria_id = c.id";
+        $sql = "SELECT p.*, c.nombre AS categoria_nombre,
+                       EXISTS (
+                           SELECT 1 FROM detalle_ventas dv WHERE dv.producto_id = p.id
+                       ) AS tiene_ventas
+                FROM {$this->table} p
+                INNER JOIN categorias c ON p.categoria_id = c.id
+                WHERE p.activo = 1";
         $preparado = self::$db->prepare($sql);
         $preparado->execute();
         return $preparado->fetchAll(PDO::FETCH_ASSOC);
@@ -68,29 +74,45 @@ class Productos extends Model
         $preparado = self::$db->prepare($sql);
         return $preparado->execute($params);
     }
-public function eliminar($id)
+public function eliminar(int $id): string
     {
         self::$db->beginTransaction();
 
         try {
-            $sql = "UPDATE {$this->table} SET activo = 0 WHERE id = :id AND activo = 1";
-            $stmt = self::$db->prepare($sql);
-            $stmt->bindValue(':id', (int) $id, PDO::PARAM_INT);
+            $stmt = self::$db->prepare(
+                "SELECT id FROM {$this->table} WHERE id = :id AND activo = 1 FOR UPDATE"
+            );
+            $stmt->bindValue(':id', $id, PDO::PARAM_INT);
             $stmt->execute();
 
-            if ($stmt->rowCount() === 0) {
+            if (!$stmt->fetchColumn()) {
                 self::$db->rollBack();
-                return false;
+                return 'not_found';
             }
 
             $stmt = self::$db->prepare(
-                'UPDATE sesiones SET activa = 0 WHERE usuario_id = :id AND activa = 1'
+                'SELECT 1 FROM detalle_ventas WHERE producto_id = :id LIMIT 1'
             );
-            $stmt->bindValue(':id', (int) $id, PDO::PARAM_INT);
+            $stmt->bindValue(':id', $id, PDO::PARAM_INT);
             $stmt->execute();
+            if ($stmt->fetchColumn() !== false) {
+                self::$db->rollBack();
+                return 'has_sales';
+            }
+
+            $stmt = self::$db->prepare(
+                "UPDATE {$this->table} SET activo = 0 WHERE id = :id AND activo = 1"
+            );
+            $stmt->bindValue(':id', $id, PDO::PARAM_INT);
+            $stmt->execute();
+            if ($stmt->rowCount() === 0) {
+                self::$db->rollBack();
+                return 'not_found';
+            }
+
             self::$db->commit();
 
-            return true;
+            return 'deleted';
         } catch (\Throwable $exception) {
             if (self::$db->inTransaction()) {
                 self::$db->rollBack();

@@ -2,9 +2,10 @@
 
 namespace App\Controllers\Tienda;
 
+require_once __DIR__ . '/../../models/Admin/Productos.php';
+
+use App\Models\Admin\Productos;
 use Core\Controller;
-use Core\Model;
-use PDO;
 
 class HomeController extends Controller
 {
@@ -16,15 +17,10 @@ class HomeController extends Controller
 
     public function index()
     {
-        $db = (new Model())->getDB();
-        // 1. Periodo actual
-        /*$periodo = $db->query("SELECT nombre FROM sigi_periodo_academico ORDER BY fecha_inicio DESC LIMIT 1")
-            ->fetchColumn();
-        $docentes = $db->query("SELECT COUNT(*) FROM sigi_usuarios WHERE id_rol IN (SELECT id FROM sigi_roles WHERE nombre LIKE '%DOCENTE%')")->fetchColumn();
-*/
+        $productos = (new Productos())->buscar();
+
         $this->view('tienda/index', [
-            //'periodo'   => $periodo,
-            //'docentes'  => $docentes,
+            'productos' => $productos,
             'isTienda'  => true,
             'pageTitle' => 'Sistema de Tienda',
             'module'    => 'tienda'

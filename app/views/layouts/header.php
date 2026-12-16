@@ -15,7 +15,7 @@ endif;
 
 $moduleTheme = strtolower((string) ($module ?? $_SESSION['modulo_vista'] ?? 'default'));
 $moduleTheme = preg_replace('/[^a-z0-9_-]/', '', $moduleTheme);
-$logoPath = BASE_URL . '/img/logo-tecnologico.svg';
+$logoPath = BASE_URL . '/img/logo-tecnologico-marca.svg';
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -54,7 +54,11 @@ $logoPath = BASE_URL . '/img/logo-tecnologico.svg';
         <div class="navbar-header">
           <div class="navbar-brand-box d-flex align-items-left">
             <a href="<?= BASE_URL . '/' . $_SESSION['modulo_vista']; ?>" class="logo brand-link">
-              <img src="<?= htmlspecialchars($logoPath, ENT_QUOTES, 'UTF-8') ?>" alt="SISVENTAS - Tienda de tecnología" class="brand-logo">
+              <img src="<?= htmlspecialchars($logoPath, ENT_QUOTES, 'UTF-8') ?>" alt="" class="brand-logo-mark" width="48" height="48">
+              <span class="brand-copy">
+                <strong class="brand-name">SISVENTAS</strong>
+                <small class="brand-tagline">Tecnología y equipos</small>
+              </span>
             </a>
             <button type="button" class="btn btn-sm mr-2 font-size-16 d-lg-none header-item waves-effect waves-light"
               data-toggle="collapse" data-target="#topnav-menu-content">
@@ -96,7 +100,11 @@ $logoPath = BASE_URL . '/img/logo-tecnologico.svg';
         <div class="navbar-header">
           <div class="navbar-brand-box d-flex align-items-left">
             <a href="<?= BASE_URL . '/tienda'; ?>" class="logo brand-link">
-              <img src="<?= htmlspecialchars($logoPath, ENT_QUOTES, 'UTF-8') ?>" alt="SISVENTAS - Tienda de tecnología" class="brand-logo">
+              <img src="<?= htmlspecialchars($logoPath, ENT_QUOTES, 'UTF-8') ?>" alt="" class="brand-logo-mark" width="48" height="48">
+              <span class="brand-copy">
+                <strong class="brand-name">SISVENTAS</strong>
+                <small class="brand-tagline">Tecnología y equipos</small>
+              </span>
             </a>
 
           </div>
